@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>Jalan-Jalan Bandung 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Layar Pilihan PC / Mobile -->
+  <div id="platform-pick">
+    <h2>PILIH MODE MAÉN</h2>
+    <p>Pilih heula rek maén dina PC atawa HP</p>
+    <div class="plat-row">
+      <button class="plat-btn" id="pickPC">PC (Keyboard + Mouse)</button>
+      <button class="plat-btn" id="pickMobile">HP / Mobile (Layar Sentuh)</button>
+    </div>
+  </div>
+
+  <!-- Menu Jeda (ESC) khusus PC -->
+  <div id="esc-menu">
+    <div id="esc-box">
+      <h3 id="esc-title">REUREUH HEULA (ESC)</h3>
+      <button id="escResume">Teruskeun</button>
+      <button id="escSetting">Pangaturan</button>
+      <button id="escQuit">Kaluar Game</button>
+      <div id="esc-panel"></div>
+    </div>
+  </div>
+
+  <!-- Main Menu Utama -->
+  <div id="gta-menu">
+    <img id="gta-bg-img" src="image/images.jpg" alt="Bandung dan Warga Jawa Barat" onerror="this.style.display='none'">
+
+    <div id="gta-title-wrap">
+      <span class="sunda-sub">Wilujeng Sumping di Bandung</span>
+      <span class="main-title">MENU UTAMA</span>
+    </div>
+
+    <div id="gta-list">
+      <button class="gta-item active" id="btnStart">
+        <span class="icon">✦</span>
+        <span>MULAI MAIN <span class="sub-label">(Geura Mimiti)</span></span>
+      </button>
+      <button class="gta-item" id="btnOpt">
+        <span class="icon">✦</span>
+        <span>PENGATURAN <span class="sub-label">(Atur Heula)</span></span>
+      </button>
+      <button class="gta-item" id="btnQuit">
+        <span class="icon">✦</span>
+        <span>KELUAR <span class="sub-label">(Pamit Heula)</span></span>
+      </button>
+    </div>
+
+    <div id="gta-note">Latar Bandung • Tim 3 Orang</div>
+  </div>
+
+  <!-- Modal Pengaturan Main Menu -->
+  <div id="gta-opt">
+    <h3>PENGATURAN (Atur Heula)</h3>
+    <button id="optSnd">Suara: Hurung</button>
+    <button id="optClose">Kembali</button>
+  </div>
+
+  <!-- HUD & Kontrol Layar -->
+  <div id="hud" class="p">
+    Kesehatan<div class="bar"><i id="hp" style="background:#e5484d"></i></div>
+    Stamina<div class="bar"><i id="st" style="background:#3fb6e8"></i></div>
+    Kenyang<div class="bar"><i id="fd" style="background:#f2a31b"></i></div>
+    Minum<div class="bar"><i id="wt" style="background:#7ee0d0"></i></div>
+    <b id="money"></b>
+    <div id="info"></div>
+    <div id="goal"></div>
+  </div>
+
+  <canvas id="mini" width="240" height="240"></canvas>
+  <div id="toast" class="p"></div>
+  <div id="joy"><div id="knob"></div></div>
+
+  <div id="btns">
+    <button id="act">Aksi</button>
+    <button id="bRun">Lari</button>
+    <button id="bCr">Jongkok</button>
+    <button id="bCam">Kamera</button>
+    <button id="bJump">Lompat</button>
+    <button id="bBag">Tas</button>
+    <button id="bSnd">Suara</button>
+  </div>
+
+  <div id="sub" class="p"></div>
+  <div id="menu" class="p"></div>
+
+  <div id="big">
+    <canvas id="full"></canvas>
+    <span>Ketuk peta untuk menandai lokasi</span>
+    <div>
+      <button id="clr">Hapus tanda</button>
+      <button id="cls">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Library & Script Game (urutannya jangan dibalik) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="game.js"></script>
+  <script src="menu.js"></script>
+</body>
+</html>

@@ -1,40 +1,3 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Jalan-Jalan Bandung 3D</title>
-<style>
-html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{display:block}
-.p{position:fixed;background:#10251ecc;border-radius:12px;padding:8px 10px;font-size:12px}
-#hud{top:calc(8px + env(safe-area-inset-top));left:8px;width:150px}
-.bar{height:7px;background:#0008;border-radius:4px;margin:2px 0 5px}.bar i{display:block;height:100%;border-radius:4px}
-#mini{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;width:120px;height:120px;border-radius:50%;border:3px solid #fff}
-#toast{left:50%;top:34%;transform:translateX(-50%);text-align:center;width:max-content;max-width:80vw;display:none}
-#joy{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#0004;border:2px solid #fff8}
-#knob{position:absolute;left:37px;top:37px;width:46px;height:46px;border-radius:50%;background:#fffd}
-#btns{position:fixed;right:10px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:70px 70px;gap:8px}
-button{background:#10251ecc;color:#fff;border:2px solid #fff9;border-radius:14px;padding:12px 4px;font-weight:700}
-button.on{background:#d68a12}
-#act{grid-column:span 2;background:#1f7a55}
-#big{position:fixed;inset:0;background:#000c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-#big div{display:flex;gap:10px}#big button{padding:10px 18px}
-#menu{left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,86vw);max-height:76vh;overflow:auto;touch-action:pan-y;display:none;font-size:15px;line-height:1.45;white-space:pre-line;z-index:5}
-#menu button{display:block;width:100%;margin-top:8px}#goal{margin-top:5px;color:#ffd23f;font-weight:700}
-#sub{left:50%;bottom:calc(200px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:84vw;text-align:center;font-size:15px;display:none;pointer-events:none}
-#menu.dlg{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:88vw;max-width:520px;text-align:center}
-</style>
-</head>
-<body>
-<div id="hud" class="p">Kesehatan<div class="bar"><i id="hp" style="background:#e5484d"></i></div>Stamina<div class="bar"><i id="st" style="background:#3fb6e8"></i></div>Kenyang<div class="bar"><i id="fd" style="background:#f2a31b"></i></div>Minum<div class="bar"><i id="wt" style="background:#7ee0d0"></i></div><b id="money"></b><div id="info"></div><div id="goal"></div></div>
-<canvas id="mini" width="240" height="240"></canvas>
-<div id="toast" class="p"></div>
-<div id="joy"><div id="knob"></div></div>
-<div id="btns"><button id="act">Aksi</button><button id="bRun">Lari</button><button id="bCr">Jongkok</button><button id="bCam">Kamera</button><button id="bJump">Lompat</button><button id="bBag">Tas</button><button id="bSnd">Suara</button></div><div id="sub" class="p"></div><div id="menu" class="p"></div>
-<div id="big"><canvas id="full"></canvas><span>Ketuk peta untuk menandai lokasi</span><div><button id="clr">Hapus tanda</button><button id="cls">Tutup</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
 const $=i=>document.getElementById(i),T=THREE,R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,innerWidth/innerHeight,.2,700),ren=new T.WebGLRenderer({antialias:true});
 ren.setPixelRatio(Math.min(devicePixelRatio,1));ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;document.body.prepend(ren.domElement);
@@ -126,7 +89,13 @@ function act(){if(busy||P.down>0)return;if(P.ride)return turun();if(P.sit){P.sit
  if(n.type=='bola'){bv.x=Math.sin(P.face)*18;bv.z=Math.cos(P.face)*18;say('Gol!')}}
 const flip=()=>{run=!run;crouch=false},duck=()=>{crouch=!crouch;run=false},view=()=>dist=dist>10?4:dist>6?14:8;
 $('act').onclick=act;$('bJump').onpointerdown=jump;$('bRun').onclick=flip;$('bCr').onclick=duck;$('bCam').onclick=view;
-onkeydown=e=>{keys[e.code]=1;if(e.repeat)return;({Space:jump,KeyE:act,KeyC:duck,KeyV:view,KeyM:openMap})[e.code]?.()};onkeyup=e=>keys[e.code]=0;
+onkeydown=e=>{
+ keys[e.code]=1;
+ if(e.code==='Escape'&&window.platform==='pc'&&!window.inMainMenu){e.preventDefault();toggleEscMenu();return}
+ if(e.repeat||window.escOpen)return;
+ ({Space:jump,KeyE:act,KeyC:duck,KeyV:view,KeyM:openMap})[e.code]?.();
+};
+onkeyup=e=>keys[e.code]=0;
 const joy=$('joy');function stick(e){const r=joy.getBoundingClientRect(),x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=-y/l;$('knob').style.transform=`translate(${jx*38}px,${-jy*38}px)`}
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);stick(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))stick(e)};joy.onpointerup=joy.onpointercancel=()=>{jx=jy=0;$('knob').style.transform=''};
 const el=ren.domElement,pts=new Map();
@@ -154,7 +123,10 @@ $('clr').onclick=()=>{mark=null;draw($('full'),true)};
 const free=(x,z,y)=>Math.abs(x)<180&&Math.abs(z)<180&&!solids.some(s=>y+.3<s[4]&&Math.abs(x-s[0])<s[2]+.4&&Math.abs(z-s[1])<s[3]+.4);
 const floor=(x,z)=>solids.reduce((h,s)=>s[4]<=P.y+.3&&Math.abs(x-s[0])<s[2]&&Math.abs(z-s[1])<s[3]?Math.max(h,s[4]):h,Math.abs((x+200)%50-25)>7&&Math.abs((z+200)%50-25)>7&&Math.abs(x)<168&&Math.abs(z)<168?.2:0);
 const clock=new T.Clock(),day=new T.Color(0xa9cfe8),dusk=new T.Color(0x0c1430),camP=new T.Vector3();
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+function loop(){
+ requestAnimationFrame(loop);
+ if(window.escOpen){ren.render(scene,cam);return}
+ const dt=Math.min(clock.getDelta(),.05);
  let ix=jx+(keys.KeyD?1:0)-(keys.KeyA?1:0),iy=jy+(keys.KeyW?1:0)-(keys.KeyS?1:0),l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l;l=1}
  if(busy||P.down>0)ix=iy=l=0;if(l>.1)P.sit=false;
  const fast=(run||keys.ShiftLeft)&&P.st>1&&!crouch&&!P.ride&&l>.1,sp=P.sit||P.ride?0:l*(crouch?2:fast?9:4);
@@ -188,7 +160,8 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  cam.position.lerp(camP.set(P.x+ox*r,Math.max(.6,h+oy*r),P.z+oz*r),Math.min(1,dt*14));if(P.down>3)cam.position.x+=R(-.25,.25);cam.lookAt(P.x,h,P.z);
  if(++tick%4==0){draw($('mini'));const jauh=(v,r)=>Math.hypot(v.x-P.x,v.z-P.z)-r;for(const c of potongan){const b=c.geometry.boundingSphere;c.visible=jauh(b.center,b.radius)<220}for(const p of pedagang){const d=Math.hypot(p.position.x-P.x,p.position.z-P.z);p.visible=d<60;p.rotation.y=d<7?Math.atan2(P.x-p.position.x,P.z-p.position.z):0}for(const l of papan)l.visible=jauh(l.position,0)<80}
  if(tick==300&&performance.now()-mulai>11000){sun.castShadow=false;ren.setPixelRatio(.75);ren.setSize(innerWidth,innerHeight)}
- ren.render(scene,cam)}
+ ren.render(scene,cam)
+}
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.25;sun.shadow.mapSize.set(1024,1024);
 const white=new T.Color(0xffffff),sky=new T.Mesh(new T.SphereGeometry(600,32,16),new T.MeshBasicMaterial({side:T.BackSide,fog:false,map:tex(1024,512,g=>{const l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,'#5f8fe0');l.addColorStop(1,'#eef6ff');g.fillStyle=l;g.fillRect(0,0,1024,512);g.fillStyle='#fff3';for(let i=0;i<260;i++){g.beginPath();g.ellipse((i%20)*52+R(-30,30),110+(i%3)*40+R(-14,14),R(14,45),R(5,13),0,0,7);g.fill()}})}));scene.add(sky);
 let busy=false,q=0,k=0;
@@ -269,7 +242,104 @@ function drive(dt,ix,iy){const v=P.ride;if(!v||P.down>0)return;
  if(engG)engG.gain.value=.05+Math.abs(P.v)*.006}
 // Pedagang di samping setiap gerobak, lengkap dengan celemek dan caping
 const pedagang=things.filter(t=>t.type=='beli').map(t=>{const o=orang(pick([0xc0392b,0x2874a6,0x1e8449,0x7d3c98,0xd68910]));box(.46,.75,.08,0xf4f1e8,0,.25,.24,o.torso);cyl(.06,.44,.22,0xc9a15a,0,1.56,0,o.torso);pose(o,0,0);gabung(o.g,semua(o.g));o.g.position.set(t.x+1.8,.2,t.z-.3);return o.g});
-intro(0);loop();
-</script>
-</body>
-</html>
+
+window.platform = null;
+window.inMainMenu = true;
+window.escOpen = false;
+
+const menuItems = [...document.querySelectorAll('.gta-item')];
+menuItems.forEach(el => {
+  el.addEventListener('pointerenter', () => {
+    menuItems.forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+  });
+});
+
+$('pickPC').onclick = () => {
+  window.platform = 'pc';
+  document.body.classList.add('mode-pc');
+  $('platform-pick').style.display = 'none';
+};
+
+$('pickMobile').onclick = () => {
+  window.platform = 'mobile';
+  document.body.classList.remove('mode-pc');
+  $('platform-pick').style.display = 'none';
+};
+
+$('btnStart').onclick = () => {
+  audioOn();
+  window.inMainMenu = false;
+  $('gta-menu').style.display = 'none';
+  intro(0);
+};
+
+$('btnOpt').onclick = () => {
+  $('optSnd').textContent = 'Suara: ' + (mute ? 'Pareum' : 'Hurung');
+  $('gta-opt').style.display = 'flex';
+};
+
+$('optSnd').onclick = () => {
+  $('bSnd').click();
+  $('optSnd').textContent = 'Suara: ' + (mute ? 'Pareum' : 'Hurung');
+};
+
+$('optClose').onclick = () => {
+  $('gta-opt').style.display = 'none';
+};
+
+$('btnQuit').onclick = () => {
+  say('Hatur nuhun geus ulin ka Bandung!');
+  setTimeout(() => { window.close(); }, 600);
+};
+
+function showEscPanel(text) {
+  const p = $('esc-panel');
+  if (p.style.display === 'block' && p.textContent === text) {
+    p.style.display = 'none';
+    return;
+  }
+  p.textContent = text;
+  p.style.display = 'block';
+}
+
+function toggleEscMenu() {
+  window.escOpen = !window.escOpen;
+  $('esc-menu').style.display = window.escOpen ? 'flex' : 'none';
+  $('esc-panel').style.display = 'none';
+  if (window.escOpen) {
+    for (const k in keys) keys[k] = 0;
+  }
+}
+
+$('escResume').onclick = () => {
+  if (window.escOpen) toggleEscMenu();
+};
+
+$('escSetting').onclick = () => {
+  const infoKontrolPC =
+    'PANGATURAN & KONTROL PC\n' +
+    '• W A S D : Leumpang / Nyetir maju-mundur-belok\n' +
+    '• Shift Kénca : Lumpat tarik (Sprint)\n' +
+    '• Spasi : Luncat / Nangtung\n' +
+    '• C : Cingogo\n' +
+    '• E : Aksi (balanja, naék/turun, nyapa, jsb.)\n' +
+    '• V : Ganti jarak kaméra\n' +
+    '• M : Buka / tutup peta\n' +
+    '• Drag Mouse / Scroll : Putar kaméra / Zoom\n' +
+    '• ESC : Buka / tutup ménu reureuh\n\n' +
+    'Status sora ayeuna: ' + (mute ? 'Pareum' : 'Hurung') + '\n' +
+    '(Pencét tombol "Suara" di pojok pikeun ngarobah)';
+  showEscPanel(infoKontrolPC);
+};
+
+$('escQuit').onclick = () => {
+  window.escOpen = false;
+  window.inMainMenu = true;
+  $('esc-menu').style.display = 'none';
+  $('esc-panel').style.display = 'none';
+  $('gta-menu').style.display = 'flex';
+  say('Geus balik ka Ménu Utama');
+};
+
+loop();
