@@ -96,8 +96,8 @@ onkeydown=e=>{
  ({Space:jump,KeyE:act,KeyC:duck,KeyV:view,KeyM:openMap})[e.code]?.();
 };
 onkeyup=e=>keys[e.code]=0;
-const joy=$('joy');function stick(e){const r=joy.getBoundingClientRect(),x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=-y/l;$('knob').style.transform=`translate(${jx*38}px,${-jy*38}px)`}
-joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);stick(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))stick(e)};joy.onpointerup=joy.onpointercancel=()=>{jx=jy=0;$('knob').style.transform=''};
+const joy=$('joy');let joyId=null;function stick(e){const r=joy.getBoundingClientRect(),x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=-y/l;$('knob').style.transform=`translate(${jx*38}px,${-jy*38}px)`}
+joy.onpointerdown=e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);stick(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))stick(e)};joy.onpointerup=joy.onpointercancel=()=>{jx=jy=0;$('knob').style.transform=''};
 const el=ren.domElement,pts=new Map();
 el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
 el.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
@@ -307,10 +307,44 @@ function toggleEscMenu() {
   window.escOpen = !window.escOpen;
   $('esc-menu').style.display = window.escOpen ? 'flex' : 'none';
   $('esc-panel').style.display = 'none';
-  if (window.escOpen) {
-    for (const k in keys) keys[k] = 0;
+  resetInput(); // saat jeda maupun lanjut, tidak ada input lama terbawa
+  if (!window.escOpen) $('menu').style.visibility = '';
+}
+
+// Lepaskan semua input pemain: keyboard, joystick, sentuhan, lari, jongkok
+function resetInput() {
+  for (const k in keys) keys[k] = 0;
+  jx = jy = 0;
+  $('knob').style.transform = '';
+  if (joyId !== null && joy.hasPointerCapture(joyId)) joy.releasePointerCapture(joyId);
+  joyId = null;
+  for (const id of pts.keys()) if (el.hasPointerCapture(id)) el.releasePointerCapture(id);
+  pts.clear();
+  run = crouch = false;
+  $('bRun').classList.remove('on');
+  $('bCr').classList.remove('on');
+  document.activeElement?.blur?.(); // Spasi/Enter tidak menekan tombol yang masih fokus
+}
+
+// Tab/aplikasi ditinggalkan: buka menu jeda (BUKAN Menu Utama)
+function jedaOtomatis() {
+  resetInput();
+  if (window.inMainMenu) return;
+  P.v = 0;
+  if (engG) engG.gain.value = 0;
+  $('big').style.display = 'none';
+  $('menu').style.visibility = 'hidden'; // dialog disimpan sampai dilanjutkan
+  if (!window.escOpen) {
+    window.escOpen = true;
+    $('esc-menu').style.display = 'flex';
+    $('esc-panel').style.display = 'none';
   }
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') jedaOtomatis();
+});
+addEventListener('blur', jedaOtomatis);
+addEventListener('pagehide', jedaOtomatis);
 
 $('escResume').onclick = () => {
   if (window.escOpen) toggleEscMenu();
@@ -336,6 +370,7 @@ $('escSetting').onclick = () => {
 $('escQuit').onclick = () => {
   window.escOpen = false;
   window.inMainMenu = true;
+  $('menu').style.visibility = '';
   $('esc-menu').style.display = 'none';
   $('esc-panel').style.display = 'none';
   $('gta-menu').style.display = 'flex';
