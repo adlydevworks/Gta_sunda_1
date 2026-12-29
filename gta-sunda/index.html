@@ -100,9 +100,30 @@
     </div>
   </div>
 
+  <!-- Musik Menu -->
+  <audio id="menuMusic" src="../audio/freakyMenu.ogg" loop preload="auto"></audio>
+
   <!-- Library & Script Game (urutannya jangan dibalik) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="game.js"></script>
-  <script src="menu.js"></script>
+
+  <!-- Kontrol musik: hanya bunyi di main menu -->
+  <script>
+    (() => {
+      const lagu = document.getElementById('menuMusic');
+      lagu.volume = 0.5;
+
+      document.addEventListener('click', () => {
+        lagu.muted = mute; // ikut tombol Suara
+
+        if (window.platform && window.inMainMenu) {
+          if (lagu.paused) lagu.play().catch(err => console.warn('Audio gagal diputar:', err));
+        } else {
+          lagu.pause();
+          lagu.currentTime = 0;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

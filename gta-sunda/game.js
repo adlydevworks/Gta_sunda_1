@@ -197,12 +197,12 @@ titik('ibadah','Beribadah',-50,52);
 const asep=orang(0x2f6b4f);asep.g.position.set(4,.2,15);label('Kang Asep',4,4,15);titik('asep','Ngobrol',4,15);
 const cerita=['Bandung, 2026.\nNamamu Raka, 23 tahun. Sudah 8 bulan lulus, tapi belum juga dapat kerja.','Semalam Ibu menelepon: "Sudah ada panggilan, Nak?"\nKamu cuma bisa menjawab, "Doakan saja, Bu."','Uang tinggal Rp50.000. Pagi ini tekadmu bulat: berhenti jadi pengangguran.'];
 function intro(i){menu(cerita[i],[[i<2?'Lanjut':'Mulai',()=>i<2?intro(i+1):goal('Temui Kang Asep di Gedung Sate',4,15)]])}
-let ac,master,engG,mute=false,beat=0,nada=2,subT;
+let ac,master,engG,mute=false,beat=0,subT;
 function audioOn(){if(ac){ac.resume();return}ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);const o=ac.createOscillator(),f=ac.createBiquadFilter();engG=ac.createGain();engG.gain.value=0;o.type='sawtooth';o.frequency.value=65;f.frequency.value=280;o.connect(f).connect(engG).connect(master);o.start();setInterval(musik,380)}
 addEventListener('pointerdown',audioOn);addEventListener('keydown',audioOn);
 function tone(f,d,type,v,to){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d)}
 function hiss(d,v,hz){if(!ac)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const x=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();x.buffer=b;f.frequency.value=hz;g.gain.value=v;x.connect(f).connect(g).connect(master);x.start()}
-function musik(){const sk=[262,277,349,392,415,523,554];beat++;nada=clamp(nada+pick([-2,-1,1,2]),0,6);if(beat%2==0||Math.random()<.35)tone(sk[nada],1.3,'triangle',.045);if(beat%8==0)tone(131,2.4,'sine',.07);if((hour>18.5||hour<5.5)&&beat%3==0)tone(4300,.07,'sine',.012)}
+function musik(){beat++;if((hour>18.5||hour<5.5)&&beat%3==0)tone(4300,.07,'sine',.012)}
 function speak(t){if(!window.speechSynthesis||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/^[^:\n]+:/,''));u.lang='id-ID';speechSynthesis.speak(u)}
 function talk(...baris){clearTimeout(subT);const e=$('sub'),next=i=>{if(i>=baris.length){e.style.display='none';return}e.style.display='block';e.textContent=baris[i];speak(baris[i]);subT=setTimeout(()=>next(i+1),1600+baris[i].length*60)};next(0)}
 $('bSnd').onclick=()=>{mute=!mute;if(master)master.gain.value=mute?0:1;if(mute&&window.speechSynthesis)speechSynthesis.cancel();say(mute?'Suara mati':'Suara nyala')};
