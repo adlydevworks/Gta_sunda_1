@@ -113,3 +113,6 @@ body.mode-pc #btns {
 #esc-box { width: min(380px, 90vw); background: #10251eee; border: 2px solid #9cc6e8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
 #esc-title { margin: 0 0 4px; font-size: 20px; font-weight: 800; color: #d6e8f8; text-align: center; }
 #esc-panel { display: none; background: #08130fee; border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.55; color: #e6f1fa; white-space: pre-line; max-height: 45vh; overflow: auto; }
+#bLock {
+  font-size: 16px;
+}

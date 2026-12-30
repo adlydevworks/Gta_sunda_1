@@ -80,6 +80,7 @@ const warga=[];for(let n=0;n<70;n++)warga.push({o:orang(pick([0xd94f4f,0xe8b023,
 const P={x:0,y:0,z:26,vy:0,face:Math.PI,hp:100,st:100,fd:70,wt:70,eat:0,v:0,ride:null,down:0,step:0,kx:0,kz:0,money:50000,sit:false,hurt:0};
 const me=orang(0x1668a8);let yaw=Math.PI,pitch=.3,dist=8,run=false,crouch=false,mark=null,hour=9,near=null,toastT;
 const keys={};let jx=0,jy=0;
+let ptrLocked=false,mobileLookLock=false;
 function say(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2200)}
 function jump(){if(P.down>0||P.ride)return;if(P.sit)P.sit=false;else if(P.vy==0&&P.st>8){P.vy=8;tone(220,.2,"sine",.08,440);P.st-=8;crouch=false}}
 function act(){if(busy||P.down>0)return;if(P.ride)return turun();if(P.sit){P.sit=false;return}if(!near)return say('Tidak ada benda di dekatmu');const n=near;
@@ -89,19 +90,66 @@ function act(){if(busy||P.down>0)return;if(P.ride)return turun();if(P.sit){P.sit
  if(n.type=='bola'){bv.x=Math.sin(P.face)*18;bv.z=Math.cos(P.face)*18;say('Gol!')}}
 const flip=()=>{run=!run;crouch=false},duck=()=>{crouch=!crouch;run=false},view=()=>dist=dist>10?4:dist>6?14:8;
 $('act').onclick=act;$('bJump').onpointerdown=jump;$('bRun').onclick=flip;$('bCr').onclick=duck;$('bCam').onclick=view;
+
+// Kursor Lock (PC: Ctrl Kiri, Mobile: Tombol Gembok #bLock)
+function updateLockUI(){
+ const b=$('bLock');
+ if(!b)return;
+ const locked=window.platform==='pc'?ptrLocked:mobileLookLock;
+ b.textContent=locked?'🔒':'🔓';
+ b.classList.toggle('on',locked);
+}
+function toggleCursorLock(){
+ if(window.escOpen||window.inMainMenu||busy)return;
+ if(window.platform==='pc'){
+  if(document.pointerLockElement===el)document.exitPointerLock?.();
+  else el.requestPointerLock?.();
+ }else{
+  mobileLookLock=!mobileLookLock;
+  updateLockUI();
+  say(mobileLookLock?'Kamera layar dikunci (geser langsung)':'Kunci kamera layar dilepas');
+ }
+}
+document.addEventListener('pointerlockchange',()=>{
+ ptrLocked=document.pointerLockElement===el;
+ updateLockUI();
+ if(ptrLocked)say('Kursor terkunci: gerakkan mouse saja (Ctrl Kiri untuk lepas)');
+});
+if($('bLock'))$('bLock').onclick=toggleCursorLock;
+
 onkeydown=e=>{
  keys[e.code]=1;
  if(e.code==='Escape'&&window.platform==='pc'&&!window.inMainMenu){e.preventDefault();toggleEscMenu();return}
  if(e.repeat||window.escOpen)return;
+ if(e.code==='ControlLeft'&&window.platform==='pc'&&!window.inMainMenu&&!busy){e.preventDefault();toggleCursorLock();return}
  ({Space:jump,KeyE:act,KeyC:duck,KeyV:view,KeyM:openMap})[e.code]?.();
 };
 onkeyup=e=>keys[e.code]=0;
 const joy=$('joy');let joyId=null;function stick(e){const r=joy.getBoundingClientRect(),x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=-y/l;$('knob').style.transform=`translate(${jx*38}px,${-jy*38}px)`}
 joy.onpointerdown=e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);stick(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))stick(e)};joy.onpointerup=joy.onpointercancel=()=>{jx=jy=0;$('knob').style.transform=''};
 const el=ren.domElement,pts=new Map();
-el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
-el.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
- if(pts.size>1){const g=gap();pts.set(e.pointerId,[e.clientX,e.clientY]);dist=clamp(dist+(g-gap())*.04,3,22)}else{yaw-=(e.clientX-p[0])*.007;pitch=clamp(pitch+(e.clientY-p[1])*.005,-.1,1.3);pts.set(e.pointerId,[e.clientX,e.clientY])}};
+addEventListener('mousemove',e=>{
+ if(!ptrLocked||window.escOpen||window.inMainMenu)return;
+ yaw-=e.movementX*.0025;
+ pitch=clamp(pitch+e.movementY*.002,-.1,1.3);
+});
+el.onpointerdown=e=>{
+ if(ptrLocked)return;
+ el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+};
+el.onpointermove=e=>{
+ if(ptrLocked)return;
+ const p=pts.get(e.pointerId);if(!p)return;
+ if(mobileLookLock&&window.platform!=='pc'&&pts.size===1){
+  yaw-=(e.clientX-p[0])*.007;
+  pitch=clamp(pitch+(e.clientY-p[1])*.005,-.1,1.3);
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  return;
+ }
+ const gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+ if(pts.size>1){const g=gap();pts.set(e.pointerId,[e.clientX,e.clientY]);dist=clamp(dist+(g-gap())*.04,3,22)}
+ else{yaw-=(e.clientX-p[0])*.007;pitch=clamp(pitch+(e.clientY-p[1])*.005,-.1,1.3);pts.set(e.pointerId,[e.clientX,e.clientY])}
+};
 el.onpointerup=el.onpointercancel=e=>pts.delete(e.pointerId);
 el.onwheel=e=>dist=clamp(dist+e.deltaY*.01,3,22);
 
@@ -311,7 +359,7 @@ function toggleEscMenu() {
   if (!window.escOpen) $('menu').style.visibility = '';
 }
 
-// Lepaskan semua input pemain: keyboard, joystick, sentuhan, lari, jongkok
+// Lepaskan semua input pemain: keyboard, joystick, sentuhan, lari, jongkok, kunci kursor
 function resetInput() {
   for (const k in keys) keys[k] = 0;
   jx = jy = 0;
@@ -323,6 +371,9 @@ function resetInput() {
   run = crouch = false;
   $('bRun').classList.remove('on');
   $('bCr').classList.remove('on');
+  if (document.pointerLockElement) document.exitPointerLock?.();
+  mobileLookLock = false;
+  updateLockUI();
   document.activeElement?.blur?.(); // Spasi/Enter tidak menekan tombol yang masih fokus
 }
 
@@ -355,6 +406,7 @@ $('escSetting').onclick = () => {
     'PANGATURAN & KONTROL PC\n' +
     '• W A S D : Leumpang / Nyetir maju-mundur-belok\n' +
     '• Shift Kénca : Lumpat tarik (Sprint)\n' +
+    '• Ctrl Kénca : Kunci / lepas kursor kaméra\n' +
     '• Spasi : Luncat / Nangtung\n' +
     '• C : Cingogo\n' +
     '• E : Aksi (balanja, naék/turun, nyapa, jsb.)\n' +
@@ -370,6 +422,7 @@ $('escSetting').onclick = () => {
 $('escQuit').onclick = () => {
   window.escOpen = false;
   window.inMainMenu = true;
+  resetInput();
   $('menu').style.visibility = '';
   $('esc-menu').style.display = 'none';
   $('esc-panel').style.display = 'none';
