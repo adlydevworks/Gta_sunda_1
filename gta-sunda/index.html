@@ -86,6 +86,7 @@
     <button id="bJump">Lompat</button>
     <button id="bBag">Tas</button>
     <button id="bLock" title="Kunci Kamera">🔓</button>
+    <button id="bHP" title="Buka HP">📱</button>
     <button id="bSnd">Suara</button>
   </div>
 
@@ -100,7 +101,28 @@
       <button id="cls">Tutup</button>
     </div>
   </div>
-
+<!-- HP UHU -->
+<div id="uhu-phone">
+  <div class="uhu-top">
+    <span class="uhu-brand">UHU</span>
+    <span id="uhu-clock">09:00</span>
+    <button id="uhu-close" title="Tutup HP">✕</button>
+  </div>
+  <div class="uhu-screen" id="uhu-home">
+    <div class="uhu-grid">
+      <button class="uhu-app" data-app="wasap"><span>💬</span><small>Wasap</small></button>
+      <button class="uhu-app" data-app="utube"><span>▶️</span><small>Utube</small></button>
+      <button class="uhu-app" data-app="gulu"><span>🔍</span><small>Gulu-Gulu</small></button>
+      <button class="uhu-app" data-app="cheat"><span>💻</span><small>Cheat</small></button>
+    </div>
+    <div id="uhu-armor-info">Armor: <b id="uhu-armor-val">0%</b> • Senjata: <b id="uhu-wpn-val">Kosong</b></div>
+  </div>
+  <div class="uhu-screen uhu-sub" id="uhu-app-view" style="display:none">
+    <button id="uhu-back">← Kembali</button>
+    <div id="uhu-app-content"></div>
+  </div>
+  <div class="uhu-bar"></div>
+</div>
   <!-- Musik Menu -->
   <audio id="menuMusic" src="../audio/freakyMenu.ogg" loop preload="auto"></audio>
 

@@ -77,7 +77,7 @@ const cars=[];for(let n=0;n<30;n++){const g=new T.Group(),c=n%3?pick([0xb8262f,0
 const warga=[];for(let n=0;n<70;n++)warga.push({o:orang(pick([0xd94f4f,0xe8b023,0x7a55c7,0xeeeeee,0x17877a])),x:(n%7-3)*50,z:((n/7|0)%7-3)*50,s:R(0,4)});
 
 // Status dan kontrol
-const P={x:0,y:0,z:26,vy:0,face:Math.PI,hp:100,st:100,fd:70,wt:70,eat:0,v:0,ride:null,down:0,step:0,kx:0,kz:0,money:50000,sit:false,hurt:0};
+const P={x:0,y:0,z:26,vy:0,face:Math.PI,hp:100,st:100,fd:70,wt:70,eat:0,v:0,ride:null,down:0,step:0,kx:0,kz:0,money:50000,sit:false,hurt:0,armor:0,weapons:[]};
 const me=orang(0x1668a8);let yaw=Math.PI,pitch=.3,dist=8,run=false,crouch=false,mark=null,hour=9,near=null,toastT;
 const keys={};let jx=0,jy=0;
 let ptrLocked=false,mobileLookLock=false;
@@ -118,6 +118,7 @@ document.addEventListener('pointerlockchange',()=>{
 if($('bLock'))$('bLock').onclick=toggleCursorLock;
 
 onkeydown=e=>{
+ if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
  keys[e.code]=1;
  if(e.code==='Escape'&&window.platform==='pc'&&!window.inMainMenu){e.preventDefault();toggleEscMenu();return}
  if(e.repeat||window.escOpen)return;
@@ -171,6 +172,132 @@ $('clr').onclick=()=>{mark=null;draw($('full'),true)};
 const free=(x,z,y)=>Math.abs(x)<180&&Math.abs(z)<180&&!solids.some(s=>y+.3<s[4]&&Math.abs(x-s[0])<s[2]+.4&&Math.abs(z-s[1])<s[3]+.4);
 const floor=(x,z)=>solids.reduce((h,s)=>s[4]<=P.y+.3&&Math.abs(x-s[0])<s[2]&&Math.abs(z-s[1])<s[3]?Math.max(h,s[4]):h,Math.abs((x+200)%50-25)>7&&Math.abs((z+200)%50-25)>7&&Math.abs(x)<168&&Math.abs(z)<168?.2:0);
 const clock=new T.Clock(),day=new T.Color(0xa9cfe8),dusk=new T.Color(0x0c1430),camP=new T.Vector3();
+
+// === SISTEM HP UHU, ANIMASI SAKU, DAN CHEAT ===
+let phoneOpen = false;
+let phoneAnim = 0; // 0 = tersimpan, 1 = dipegang di depan
+
+// Model 3D HP kecil di tangan kanan karakter
+const phoneMesh = box(0.11, 0.2, 0.025, 0x151b24, 0, -0.44, 0.08, me.arms[1][1]);
+phoneMesh.visible = false;
+
+function togglePhone(force) {
+  if (window.inMainMenu || window.escOpen) return;
+  phoneOpen = typeof force === 'boolean' ? force : !phoneOpen;
+  if ($('uhu-phone')) $('uhu-phone').style.display = phoneOpen ? 'flex' : 'none';
+  if (phoneOpen) {
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    showUhuHome();
+    tone(520, 0.08, 'sine', 0.06, 760);
+  } else {
+    tone(420, 0.08, 'sine', 0.05, 260);
+  }
+}
+
+if ($('bHP')) $('bHP').onclick = () => togglePhone();
+if ($('uhu-close')) $('uhu-close').onclick = () => togglePhone(false);
+if ($('uhu-back')) $('uhu-back').onclick = showUhuHome;
+
+function showUhuHome() {
+  if (!$('uhu-home')) return;
+  $('uhu-home').style.display = 'flex';
+  $('uhu-app-view').style.display = 'none';
+  if ($('uhu-armor-val')) $('uhu-armor-val').textContent = (P.armor | 0) + '%';
+  if ($('uhu-wpn-val')) $('uhu-wpn-val').textContent = P.weapons.length ? P.weapons.join(', ') : 'Kosong';
+}
+
+function jalankanCheat(raw) {
+  const code = (raw || '').trim().toUpperCase();
+  if (!code) return;
+  if (code === 'SENJATA1') {
+    P.weapons = ['Pentungan', 'Pisau', 'Pistol'];
+    say('CHEAT AKTIF: Paket Senjata 1 dibuka!');
+    tone(660, 0.12, 'square', 0.06, 990);
+    showUhuHome();
+    return;
+  }
+  if (code === 'HESOYAM' || code === 'FULLDUIT') {
+    P.hp = 100;
+    P.armor = 100;
+    P.st = 100;
+    P.fd = 100;
+    P.wt = 100;
+    P.money += 250000;
+    say('CHEAT AKTIF: Heal + Armor 100% + Rp250.000!');
+    tone(880, 0.15, 'triangle', 0.08, 1320);
+    showUhuHome();
+    return;
+  }
+  say('Kode cheat tidak dikenal: ' + code);
+  tone(180, 0.15, 'sawtooth', 0.06, 120);
+}
+
+function openUhuApp(app) {
+  $('uhu-home').style.display = 'none';
+  $('uhu-app-view').style.display = 'flex';
+  const boxEl = $('uhu-app-content');
+  boxEl.innerHTML = '';
+
+  if (app === 'wasap') {
+    boxEl.innerHTML = `
+      <div class="uhu-msg"><b>Ibu</b><br>Nak, udah makan? Jangan lupa mandi sebelum wawancara ya.</div>
+      <div class="uhu-msg"><b>Kang Asep</b><br>Punten, kalau bingung cari duit bisa setor botol atau cuci motor heula!</div>
+      <div class="uhu-msg"><b>Grup Warga</b><br>Info: Bakso depan taman lagi diskon Rp2rb (bohong).</div>
+    `;
+  } else if (app === 'utube') {
+    boxEl.innerHTML = `
+      <div class="uhu-msg"><b>▶ Review Seblak Pedas Level 100</b><br><small>1,2 jt x ditonton • Bandung Vlog</small></div>
+      <div class="uhu-msg"><b>▶ Tutorial Lolos Wawancara PT Karya Priangan</b><br><small>85 rb x ditonton • Karir Sunda</small></div>
+      <div class="uhu-msg"><b>▶ Drift Angkot di Jalan Braga</b><br><small>3,4 jt x ditonton • Ojol Racing</small></div>
+    `;
+  } else if (app === 'gulu') {
+    boxEl.innerHTML = `
+      <input class="uhu-input" id="gulu-q" placeholder="Cari di Gulu-Gulu..." />
+      <button class="uhu-btn-act" id="gulu-go">Cari</button>
+      <div class="uhu-msg" id="gulu-res">Ketik apa saja, misalnya: <b>cheat</b> atau <b>kerja</b>.</div>
+    `;
+    const cari = () => {
+      const v = $('gulu-q').value.toLowerCase();
+      $('gulu-res').innerHTML = v.includes('cheat')
+        ? 'Bocoran rahasia: coba ketik <b>SENJATA1</b> atau <b>HESOYAM</b> di app Cheat!'
+        : v.includes('kerja')
+        ? 'Pergi ke Gedung Sate temui Kang Asep, cetak CV di Alfamart, lalu wawancara.'
+        : 'Gulu-Gulu menemukan 0 hasil serius dan 1.000 meme Sunda.';
+    };
+    $('gulu-go').onclick = cari;
+    $('gulu-q').onkeydown = e => {
+      e.stopPropagation();
+      if (e.key === 'Enter') cari();
+      if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); togglePhone(false); }
+    };
+  } else if (app === 'cheat') {
+    boxEl.innerHTML = `
+      <div class="uhu-msg">Masukkan kode cheat ala GTA:<br>• <b>SENJATA1</b> (Paket Senjata 1)<br>• <b>HESOYAM</b> (Heal + Armor + Rp250rb)</div>
+      <input class="uhu-input" id="cheat-in" placeholder="KETIK CHEAT DI SINI..." autocomplete="off" />
+      <button class="uhu-btn-act" id="cheat-go">Aktifkan Cheat</button>
+    `;
+    const inp = $('cheat-in');
+    setTimeout(() => inp.focus(), 50);
+    $('cheat-go').onclick = () => jalankanCheat(inp.value);
+    inp.onkeydown = e => {
+      e.stopPropagation();
+      if (e.key === 'Enter') jalankanCheat(inp.value);
+      if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); togglePhone(false); }
+    };
+  }
+}
+
+document.querySelectorAll('.uhu-app').forEach(btn => {
+  btn.onclick = () => openUhuApp(btn.dataset.app);
+});
+
+addEventListener('keydown', e => {
+  if (e.code === 'Tab') {
+    e.preventDefault();
+    togglePhone();
+  }
+});
+
 function loop(){
  requestAnimationFrame(loop);
  if(window.escOpen){ren.render(scene,cam);return}
@@ -182,6 +309,10 @@ function loop(){
  if(sp>.1){const dx=Math.sin(yaw)*iy-Math.cos(yaw)*ix,dz=Math.cos(yaw)*iy+Math.sin(yaw)*ix,n=Math.hypot(dx,dz);P.face=Math.atan2(dx,dz);const nx=P.x+dx/n*sp*dt,nz=P.z+dz/n*sp*dt;if(free(nx,P.z,P.y))P.x=nx;if(free(P.x,nz,P.y))P.z=nz}
  P.vy-=20*dt;P.y+=P.vy*dt;const f=floor(P.x,P.z);if(P.y<=f){P.y=f;P.vy=0}
  me.g.position.set(P.x,P.sit?.1:P.y,P.z-(P.sit?.85:0));me.g.rotation.y=P.face;pose(me,dt,sp,crouch,P.vy!=0,P.sit);P.eat-=dt;food.visible=P.eat>0;if(P.eat>0){me.arms[1][0].rotation.x=-1;me.arms[1][1].rotation.x=-1.9+Math.sin(P.eat*9)*.3}
+ phoneAnim+=((phoneOpen?1:0)-phoneAnim)*Math.min(1,dt*10);
+ phoneMesh.visible=phoneAnim>.08;
+ if(phoneAnim>.01){me.arms[1][0].rotation.x=-1.2*phoneAnim;me.arms[1][0].rotation.z=-.25*phoneAnim;me.arms[1][1].rotation.x=-1.6*phoneAnim}
+ if(phoneOpen&&$('uhu-clock'))$('uhu-clock').textContent=String(hour|0).padStart(2,'0')+':'+String(hour%1*60|0).padStart(2,'0');
  let nd=99;for(const c of cars){const fx=c.ax?0:c.d,fz=c.ax?c.d:0,x=c.ax?c.c+c.off*c.d:c.t,z=c.ax?c.t:c.c-c.off*c.d,dx=P.x-x,dz=P.z-z,ah=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx),jr=Math.hypot(dx,dz);nd=Math.min(nd,jr);
   c.w=side<1.8&&ah>0&&ah<10&&(ah>5||c.w);c.stop-=dt;
   if(!c.w&&!(c.stop>0)){c.t+=c.d*c.v*dt;if(Math.abs(c.t)>178)c.t=-178*c.d}
@@ -359,7 +490,7 @@ function toggleEscMenu() {
   if (!window.escOpen) $('menu').style.visibility = '';
 }
 
-// Lepaskan semua input pemain: keyboard, joystick, sentuhan, lari, jongkok, kunci kursor
+// Lepaskan semua input pemain: keyboard, joystick, sentuhan, lari, jongkok, kunci kursor, HP
 function resetInput() {
   for (const k in keys) keys[k] = 0;
   jx = jy = 0;
@@ -374,6 +505,7 @@ function resetInput() {
   if (document.pointerLockElement) document.exitPointerLock?.();
   mobileLookLock = false;
   updateLockUI();
+  if (phoneOpen) togglePhone(false);
   document.activeElement?.blur?.(); // Spasi/Enter tidak menekan tombol yang masih fokus
 }
 
@@ -407,6 +539,7 @@ $('escSetting').onclick = () => {
     '• W A S D : Leumpang / Nyetir maju-mundur-belok\n' +
     '• Shift Kénca : Lumpat tarik (Sprint)\n' +
     '• Ctrl Kénca : Kunci / lepas kursor kaméra\n' +
+    '• TAB : Buka / tutup HP UHU\n' +
     '• Spasi : Luncat / Nangtung\n' +
     '• C : Cingogo\n' +
     '• E : Aksi (balanja, naék/turun, nyapa, jsb.)\n' +

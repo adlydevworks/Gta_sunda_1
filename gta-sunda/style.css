@@ -116,3 +116,119 @@ body.mode-pc #btns {
 #bLock {
   font-size: 16px;
 }
+/* HP UHU di pojok kanan bawah */
+#uhu-phone {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 225px;
+  height: 365px;
+  background: #11161d;
+  border: 4px solid #3a4552;
+  border-radius: 26px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+  z-index: 180;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+}
+.uhu-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: #0a0e13;
+  font-size: 11px;
+  color: #cfe3f5;
+}
+.uhu-brand { font-weight: 900; letter-spacing: 1px; color: #7ee0d0; }
+#uhu-close {
+  background: none; border: none; color: #ff8a8a;
+  padding: 0 4px; font-size: 13px; cursor: pointer;
+}
+.uhu-screen {
+  flex: 1;
+  padding: 12px;
+  background: linear-gradient(160deg, #163042, #0b1824);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.uhu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+.uhu-app {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  cursor: pointer;
+}
+.uhu-app span { font-size: 22px; }
+.uhu-app small { font-size: 11px; font-weight: 700; }
+.uhu-app:hover { background: rgba(126, 224, 208, 0.25); }
+#uhu-armor-info {
+  margin-top: auto;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 10px;
+  color: #d6e8f8;
+  text-align: center;
+}
+#uhu-back {
+  align-self: flex-start;
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+#uhu-app-content {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #eef6ff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.uhu-msg {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 7px 9px;
+  border-radius: 10px;
+}
+.uhu-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #7ee0d0;
+  background: #08121a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.uhu-btn-act {
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  background: #1f7a55;
+  font-size: 12px;
+}
+.uhu-bar {
+  width: 64px;
+  height: 4px;
+  background: #fff6;
+  border-radius: 4px;
+  margin: 6px auto;
+}
+#bHP { font-size: 16px; }
